@@ -1,5 +1,13 @@
 datetime,type,media,caption,targets
 2026-11-17 17:00,story,20261117_story_test_gainadon.mp4,,ig
+2026-11-27 11:30,feed,20261127_feed.jpg,20261127_feed.jpg.txt,"ig,fb"
+2026-11-27 17:00,story,20261127_story.jpg,,"ig,fb"
+2026-11-28 11:30,feed,20261128_feed.jpg,20261128_feed.jpg.txt,"ig,fb"
+2026-11-28 17:00,story,20261128_story.jpg,,"ig,fb"
+2026-11-29 11:30,feed,20261129_feed.jpg,20261129_feed.jpg.txt,"ig,fb"
+2026-11-29 17:00,story,20261129_story.jpg,,"ig,fb"
+2026-11-30 11:30,feed,20261130_feed.jpg,20261130_feed.jpg.txt,"ig,fb"
+2026-11-30 17:00,story,20261130_story.jpg,,"ig,fb"
 2026-12-01 11:30,feed,20261201_feed.jpg,20261201_feed.jpg.txt,"ig,fb"
 2026-12-01 17:00,story,20261201_story.jpg,,"ig,fb"
 2026-12-02 11:30,feed,20261202_feed.jpg,20261202_feed.jpg.txt,"ig,fb"
