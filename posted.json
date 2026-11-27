@@ -2,5 +2,10 @@
   "2026-11-17 17:00|story|20261117_story_test_gainadon.mp4": {
     "at": "2026-11-17T17:16:08.671991+09:00",
     "ig": "17967028845248886"
+  },
+  "2026-11-27 11:30|feed|20261127_feed.jpg": {
+    "at": "2026-11-27T11:35:19.445598+09:00",
+    "ig": "18183445198439911",
+    "fb_error": "POST 206071003277706/photos -> 403: {\"error\":{\"message\":\"(#200) The permission(s) pages_manage_posts are not available. It could because either they are deprecated or need to be approved by App Review.\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"ASypWCAT4CvNaO4BnY_8OkO\"}}"
   }
 }
