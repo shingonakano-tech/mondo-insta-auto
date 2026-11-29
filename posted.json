@@ -27,5 +27,10 @@
     "at": "2026-11-29T16:17:13.621887+09:00",
     "ig": "17974092996189953",
     "fb_error": "POST 206071003277706/photos -> 403: {\"error\":{\"message\":\"(#200) The permission(s) pages_manage_posts are not available. It could because either they are deprecated or need to be approved by App Review.\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"Aq6qChuoBtc2Ya1biHPZiES\"}}"
+  },
+  "2026-11-29 17:00|story|20261129_story.jpg": {
+    "at": "2026-11-30T01:25:49.748136+09:00",
+    "ig": "18143949229618855",
+    "fb_error": "POST 206071003277706/photos -> 403: {\"error\":{\"message\":\"(#200) The permission(s) pages_manage_posts are not available. It could because either they are deprecated or need to be approved by App Review.\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"ABOkbCm4pvtnmLiAKKJ1I-G\"}}"
   }
 }
