@@ -6,7 +6,7 @@
 ## 一番大事なルール
 - **ストーリーズは毎日必ず1本（17:00）。休みの日なし。** 定休日・祝日・年末年始も出す（オーナー指示）。
 - フィードも毎日1本（11:30）。
-- どちらも Instagram + Facebook（targets は `ig,fb`）。
+- 投稿先は Instagram のみ（targets は `ig`）。Facebookページへの投稿は、Metaのアプリ審査（pages_manage_posts）が通るまで止めている。
 
 ## 使う写真
 - `stock/` の写真だけを使う。中身の一覧は `stock.json`（file / dish / course / venue）。
@@ -44,8 +44,8 @@ python tools/make_media.py story stock/331.jpg media/20270104_story.jpg "日本�
 - ストーリーズはキャプションなし。画像の文字は「ラベル」「料理名（9文字以内が目安）」「キャッチ2行」。
 - `schedule.csv` に行を足す:
 ```
-2027-01-04 11:30,feed,20270104_feed.jpg,20270104_feed.jpg.txt,"ig,fb"
-2027-01-04 17:00,story,20270104_story.jpg,,"ig,fb"
+2027-01-04 11:30,feed,20270104_feed.jpg,20270104_feed.jpg.txt,"ig"
+2027-01-04 17:00,story,20270104_story.jpg,,"ig"
 ```
 
 ## 仕上げ
