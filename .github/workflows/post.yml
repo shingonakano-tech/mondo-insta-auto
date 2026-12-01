@@ -9,7 +9,7 @@ on:
         description: "post = 投稿 / check = 接続確認だけ"
         default: "check"
         type: choice
-        options: [check, rehearsal, post]
+        options: [check, gbpcheck, rehearsal, post]
 
 permissions:
   contents: write
@@ -30,6 +30,9 @@ jobs:
       - name: 投稿
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          GBP_CLIENT_ID: ${{ secrets.GBP_CLIENT_ID }}
+          GBP_CLIENT_SECRET: ${{ secrets.GBP_CLIENT_SECRET }}
+          GBP_REFRESH_TOKEN: ${{ secrets.GBP_REFRESH_TOKEN }}
           MODE: ${{ github.event.inputs.mode || 'post' }}
         run: python post.py
       - name: 投稿済みの記録を保存

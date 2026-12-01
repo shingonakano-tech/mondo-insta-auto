@@ -7,7 +7,7 @@ Instagram（と Facebook ページ）に投稿する。投稿済みは posted.js
 
 環境変数
   META_TOKEN  : システムユーザーのアクセストークン（GitHub Secrets に保存）
-  MODE        : "post"（既定）/ "check"（接続確認だけ）/ "rehearsal"（次のフィードとストーリーを下書きまで作って確認・公開しない）
+  MODE        : "post"（既定）/ "check"（接続確認だけ）/ "gbpcheck"（Googleマップの接続確認だけ）/ "rehearsal"（次のフィードとストーリーを下書きまで作って確認・公開しない）
 """
 import csv
 import json
@@ -111,6 +111,75 @@ def post_facebook(page_token, kind, url, caption):
     return res.get("post_id") or res.get("id")
 
 
+# ---------- Google ビジネス プロフィール（Googleマップ） ----------
+GBP_SITE = CONFIG.get("gbp_url", "https://mondo-yurakucho.com/")
+GBP_LOCATION_HINT = CONFIG.get("gbp_location_hint", "主水有楽町")
+
+
+def gbp_token():
+    cid = os.environ.get("GBP_CLIENT_ID", "").strip()
+    sec = os.environ.get("GBP_CLIENT_SECRET", "").strip()
+    ref = os.environ.get("GBP_REFRESH_TOKEN", "").strip()
+    if not (cid and sec and ref):
+        raise RuntimeError("Googleマップ用の鍵（GBP_CLIENT_ID / GBP_CLIENT_SECRET / GBP_REFRESH_TOKEN）がありません")
+    data = urllib.parse.urlencode({"client_id": cid, "client_secret": sec,
+                                   "refresh_token": ref, "grant_type": "refresh_token"}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=data), timeout=60) as r:
+            return json.loads(r.read().decode())["access_token"]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Googleの鍵の更新に失敗: {e.code} {e.read().decode(errors='replace')}") from None
+
+
+def gapi(method, url, token, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method,
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{method} {url} -> {e.code}: {e.read().decode(errors='replace')}") from None
+
+
+def gbp_location(token):
+    """主水有楽町店の accounts/xxx/locations/yyy を探す"""
+    accs = gapi("GET", "https://mybusinessaccountmanagement.googleapis.com/v1/accounts", token).get("accounts", [])
+    hint = GBP_LOCATION_HINT.replace(" ", "")
+    for a in accs:
+        url = f"https://mybusinessbusinessinformation.googleapis.com/v1/{a['name']}/locations?readMask=name,title&pageSize=100"
+        for loc in gapi("GET", url, token).get("locations", []):
+            if hint in loc.get("title", "").replace(" ", ""):
+                return f"{a['name']}/{loc['name']}", loc["title"]
+    raise RuntimeError("Googleビジネスプロフィールに主水有楽町店が見つかりません")
+
+
+def gbp_text(caption):
+    """インスタのキャプションから、Googleマップ向けの本文を作る（ハッシュタグ・プロフィールリンクの案内を外す）"""
+    lines = []
+    for ln in caption.splitlines():
+        t = ln.strip()
+        if t.startswith("#") or "プロフィールのリンク" in t:
+            continue
+        lines.append(ln)
+    text = "\n".join(lines).strip()
+    while "\n\n\n" in text:
+        text = text.replace("\n\n\n", "\n\n")
+    return text[:1400]
+
+
+def post_gbp(token, loc_path, url, caption):
+    body = {
+        "languageCode": "ja",
+        "topicType": "STANDARD",
+        "summary": gbp_text(caption),
+        "media": [{"mediaFormat": "PHOTO", "sourceUrl": url}],
+        "callToAction": {"actionType": "LEARN_MORE", "url": GBP_SITE},
+    }
+    res = gapi("POST", f"https://mybusiness.googleapis.com/v4/{loc_path}/localPosts", token, body)
+    return res.get("name", "")
+
+
 # ---------- 予定表 ----------
 def load_schedule():
     rows = []
@@ -160,6 +229,13 @@ def main():
     for r in upcoming[:3]:
         print(f'  次: {r["datetime"]} {r["type"]} {r["media"]}')
 
+    if mode == "gbpcheck":
+        gt = gbp_token()
+        loc, title = gbp_location(gt)
+        print(f"Googleマップ接続OK: 「{title}」 ({loc.split('/')[0]}/...)")
+        print("確認モードなので投稿はしません")
+        return
+
     if mode == "post" and not due:
         print("今は投稿するものがないので終了します")
         return
@@ -202,6 +278,7 @@ def main():
         return
 
     errors = 0
+    gbp_ctx = None
     for r in due:
         k = key_of(r)
         kind = r["type"].strip()
@@ -220,6 +297,17 @@ def main():
                 except Exception as e:  # Facebook 側の失敗で Instagram の記録を失わないように
                     result["fb_error"] = str(e)[:300]
                     print(f"Facebook 投稿失敗: {k}: {e}")
+                    errors += 1
+            if "gbp" in targets and kind == "feed" and not is_video(url):
+                try:
+                    if gbp_ctx is None:
+                        gt = gbp_token()
+                        gbp_ctx = (gt, gbp_location(gt)[0])
+                    result["gbp"] = post_gbp(gbp_ctx[0], gbp_ctx[1], url, cap)
+                    print(f"Googleマップ 投稿OK: {k}")
+                except Exception as e:  # Googleマップ側の失敗でインスタの記録を失わないように
+                    result["gbp_error"] = str(e)[:300]
+                    print(f"Googleマップ 投稿失敗: {k}: {e}")
                     errors += 1
             posted[k] = result
         except Exception as e:
