@@ -298,12 +298,17 @@ def main():
                     result["fb_error"] = str(e)[:300]
                     print(f"Facebook 投稿失敗: {k}: {e}")
                     errors += 1
-            if "gbp" in targets and kind == "feed" and not is_video(url):
+            # Googleマップは動画を出せないので、動画の日は同じ名前の .jpg（同じ料理の写真）を出す
+            gbp_url = url
+            if is_video(url):
+                still = os.path.splitext(r["media"].strip())[0] + ".jpg"
+                gbp_url = f'{RAW_BASE}/media/{urllib.parse.quote(still)}' if os.path.exists(os.path.join(ROOT, "media", still)) else None
+            if "gbp" in targets and kind == "feed" and gbp_url:
                 try:
                     if gbp_ctx is None:
                         gt = gbp_token()
                         gbp_ctx = (gt, gbp_location(gt)[0])
-                    result["gbp"] = post_gbp(gbp_ctx[0], gbp_ctx[1], url, cap)
+                    result["gbp"] = post_gbp(gbp_ctx[0], gbp_ctx[1], gbp_url, cap)
                     print(f"Googleマップ 投稿OK: {k}")
                 except Exception as e:  # Googleマップ側の失敗でインスタの記録を失わないように
                     result["gbp_error"] = str(e)[:300]

@@ -70,3 +70,9 @@ python tools/make_media.py story stock/331.jpg media/20270104_story.jpg "日本�
 ## 鍵（トークン）の期限
 - GitHub Secrets の META_TOKEN は 60日で切れる。**2027年1月16日ごろ期限**（1/9 にカレンダーでリマインド済み）。
 - Actions の実行ログに「トークン」や「OAuth」のエラーが出ていたら、通知の先頭で真吾に知らせる。
+
+## 動画（リール）の使い方（2026-12-10〜）
+- オーナーから届いた縦動画は、フィード（11:30）の枠にリールとして入れる。ファイル名は `media/YYYYMMDD_feed.mp4`、キャプションは `captions/YYYYMMDD_feed.mp4.txt`。
+- 音声のない動画は、投稿で弾かれないよう無音の音声を付けて保存する（`ffmpeg -i 元.mp4 -f lavfi -i anullsrc=r=48000:cl=stereo -map 0:v -map 1:a -c:v copy -c:a aac -shortest -movflags +faststart media/…mp4`）。
+- Googleマップは動画を出せないので、同じ日の `media/YYYYMMDD_feed.jpg`（同じ料理の写真）を自動で代わりに出す。動画の日は必ずこの .jpg も作る。
+- キャプションには、動画に書かれている内容（例：夢路のつくね、白龍穴子）は使ってよい。
