@@ -92,8 +92,23 @@ def post_instagram(ig_id, token, kind, url, caption):
         params["caption"] = caption
     c = api("POST", f"{ig_id}/media", token, **params)
     wait_container(c["id"], token)
-    res = api("POST", f"{ig_id}/media_publish", token, creation_id=c["id"])
-    return res["id"]
+    return publish_with_retry(ig_id, token, c["id"])
+
+
+def publish_with_retry(ig_id, token, creation_id, attempts=6, delay=10):
+    # FINISHED 直後でも「Media ID is not available」(9007 / 2207027) で断られることがあるため、
+    # そのエラーのときだけ少し待って公開をやり直す
+    for i in range(attempts):
+        try:
+            res = api("POST", f"{ig_id}/media_publish", token, creation_id=creation_id)
+            return res["id"]
+        except RuntimeError as e:
+            msg = str(e)
+            not_ready = '"code":9007' in msg or "2207027" in msg
+            if not not_ready or i == attempts - 1:
+                raise
+            print(f"公開準備待ち（{i + 1}/{attempts - 1}回目）: {delay}秒後に再試行します")
+            time.sleep(delay)
 
 
 # ---------- Facebook ページ ----------
